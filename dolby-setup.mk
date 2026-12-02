@@ -8,7 +8,6 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DOLBY_PATH)/sepolicy/vendor
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DOLBY_PATH)/hidl/dolby_framework_matrix.xml
 PRODUCT_PACKAGES += \
 	dms-service.xml \
-	vendor.dolby.media.c2@1.0-service.xml \
 	vendor.dolby.hardware.dms.xml
 
 # Dolby Audio media codecs (AC3, EAC3, EAC3-JOC, AC4)
@@ -17,6 +16,9 @@ TARGET_SUPPORTS_DOLBY_CODECS := true
 endif
 
 ifeq ($(TARGET_SUPPORTS_DOLBY_CODECS),true)
+PRODUCT_PACKAGES += \
+	vendor.dolby.media.c2@1.0-service.xml
+
 PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/media/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml
 endif
@@ -63,6 +65,19 @@ PRODUCT_VENDOR_PROPERTIES +=  \
     persist.log.tag.DisplayManagementConfig=S
 endif
 
-# Media codecs (Includes Dolby Audio & Vision codecs)
+# Media codecs (Includes enabled Dolby Audio & Vision codecs)
+ifeq ($(TARGET_SUPPORTS_DOLBY_CODECS),true)
+ifeq ($(TARGET_SUPPORTS_DOVI),true)
 PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/media/media_codecs_vendor.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby.xml
+else
+PRODUCT_COPY_FILES += \
+    $(DOLBY_PATH)/media/media_codecs_dolby_audio_only.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby.xml
+endif
+else ifeq ($(TARGET_SUPPORTS_DOVI),true)
+PRODUCT_COPY_FILES += \
+    $(DOLBY_PATH)/media/media_codecs_dolby_vision_only.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby.xml
+else
+PRODUCT_COPY_FILES += \
+    $(DOLBY_PATH)/media/media_codecs_empty.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby.xml
+endif
